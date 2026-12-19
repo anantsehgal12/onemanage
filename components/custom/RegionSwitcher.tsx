@@ -2,7 +2,6 @@
 
 import { useTransition } from "react"
 import { Check, ChevronDown, Globe } from "lucide-react"
-// @ts-expect-error flag-icons ships CSS without TypeScript declarations
 import "flag-icons/css/flag-icons.min.css"
 
 import {

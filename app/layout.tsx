@@ -4,7 +4,6 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DM_Mono, Manrope } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
-// @ts-expect-error Next.js handles global CSS imports at build time.
 import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
