@@ -1,7 +1,10 @@
 import { AutoRegion } from "@/components/custom/AutoRegion"
 import { DotGrid } from "@/components/custom/DotGrid"
+import { Features } from "@/components/custom/Features";
 import { Hero } from "@/components/custom/Hero"
+import { Modules } from "@/components/custom/Modules";
 import Navbar from "@/components/custom/Navbar"
+import { Pricing } from "@/components/custom/Pricing";
 import { detectGeo } from "@/lib/geo"
 
 export default async function Home({
@@ -20,6 +23,9 @@ export default async function Home({
         <DotGrid />
         <Navbar geo={geo} />
         <Hero geo={geo} />
+        <Features geo={geo}/>
+        <Modules geo={geo} />
+        <Pricing geo={geo}/>
       </div>
     </main>
   )

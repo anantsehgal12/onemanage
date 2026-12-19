@@ -20,10 +20,11 @@ export function Hero({ geo }: { geo: Geo }) {
         @media (prefers-reduced-motion: reduce) { .om-squiggle, .om-squiggle-2 { animation: none; stroke-dashoffset: 0; } }
       `}</style>
 
-      <div className="relative mx-auto min-h-[1020px] w-full overflow-hidden rounded-[2rem] md:min-h-[940px]">
+      {/* No fixed min-height or absolute positioning: the panel grows with its content */}
+      <div className="relative mx-auto w-full max-w-[1600px] overflow-hidden rounded-3xl md:rounded-[2rem]">
         {/* Headline */}
-        <div className="relative z-10 flex flex-col items-center px-6 pt-16 text-center md:pt-16">
-          <h1 className="text-foreground max-w-3xl font-[family-name:var(--font-manrope)] text-[40px] leading-[1.12] font-bold tracking-tight sm:text-6xl md:text-[64px]">
+        <div className="relative z-10 flex flex-col items-center px-4 pt-10 text-center sm:px-6 sm:pt-14 md:pt-16">
+          <h1 className="text-foreground max-w-3xl font-[family-name:var(--font-manrope)] text-[34px] leading-[1.15] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.12] md:text-6xl lg:text-[64px]">
             Total{" "}
             <span className="relative inline-block font-bold whitespace-nowrap">
               clarity
@@ -32,7 +33,7 @@ export function Hero({ geo }: { geo: Geo }) {
                 viewBox="0 0 300 110"
                 preserveAspectRatio="none"
                 fill="none"
-                className="pointer-events-none absolute -inset-x-5 -inset-y-3 h-[calc(100%+1.5rem)] w-[calc(100%+2.5rem)] translate-y-0.5 -rotate-1 overflow-visible text-orange-500"
+                className="pointer-events-none absolute -inset-x-3 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)] translate-y-0.5 -rotate-1 overflow-visible text-orange-500 sm:-inset-x-5 sm:-inset-y-3 sm:h-[calc(100%+1.5rem)] sm:w-[calc(100%+2.5rem)]"
               >
                 <defs>
                   {/* slight wobble so it looks drawn with a marker, not vector-perfect */}
@@ -75,22 +76,22 @@ export function Hero({ geo }: { geo: Geo }) {
             moving through your business.
           </h1>
 
-          <p className="text-muted-foreground mt-6 max-w-xl text-base leading-relaxed md:text-lg">
+          <p className="text-muted-foreground mt-5 max-w-xl text-base leading-relaxed text-pretty md:mt-6 md:text-lg">
             From invoice creation to final settlement, manage billing, expenses,
             and payouts without the spreadsheet mess.
           </p>
 
-         <Button
+          <Button
             asChild
-            className="mt-8 h-12 rounded-md bg-[#c6f135] px-15 font-[family-name:var(--font-manrope)] font-bold tracking-tight !text-black hover:bg-[#b8e32a]"
+            className="mt-7 h-12 w-full max-w-xs rounded-md bg-[#c6f135] px-10 font-[family-name:var(--font-manrope)] font-bold tracking-tight !text-black hover:bg-[#b8e32a] sm:mt-8 sm:w-auto sm:px-14"
           >
             <Link href="/sign-up">Start free</Link>
           </Button>
         </div>
 
-        {/* Interactive product cards, clipped by the panel edges */}
-        <div className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2">
-          <HeroCards />
+        {/* Interactive product cards: swipeable row on phones, 2x2 grid on tablets, one row on wide screens */}
+        <div className="relative z-10 mt-10 sm:mt-12 md:mt-14 md:px-6 md:pb-8">
+          <HeroCards geo={geo} />
         </div>
       </div>
     </section>

@@ -1,8 +1,9 @@
 import Link from "next/link"
 
+import { MobileNav } from "@/components/custom/MobileNav"
 import { RegionSwitcher } from "@/components/custom/RegionSwitcher"
-import { Button } from "@/components/ui/button"
 import type { Geo } from "@/lib/geo"
+import { UserButton } from "@clerk/nextjs";
 
 const links = [
   { label: "Product", href: "#product" },
@@ -13,41 +14,44 @@ const links = [
 
 export default function Navbar({ geo }: { geo: Geo }) {
   return (
-    <header className="w-full py-5 px-25">
-      <div className="mx-auto grid grid-cols-[1fr_auto_1fr] items-center px-6 md:px-10">
+    <header className="w-full px-4 py-4 sm:px-6 md:py-5 lg:px-12 xl:px-24">
+      {/* 2 columns (logo | actions) below md, 3 columns (logo | pill | actions) from md up */}
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr] lg:px-4">
         {/* Logo */}
         <Link
           href="/"
-          className="text-foreground justify-self-start font-[family-name:var(--font-manrope)]  text-xl font-extrabold tracking-tight"
+          className="text-foreground justify-self-start font-[family-name:var(--font-manrope)] text-xl font-extrabold tracking-tight"
         >
-          <span>one</span><span className="text-[#c6f135]">Manage.</span>
+          <span>one</span>
+          <span className="text-[#c6f135]">Manage.</span>
         </Link>
 
-        {/* Centre pill */}
-        <nav className="bg-foreground/[0.15] hidden items-center gap-1 rounded-lg p-1 md:flex">
+        {/* Centre pill (md and up) */}
+        <nav className="bg-foreground/[0.15] col-start-2 row-start-1 hidden items-center gap-1 rounded-lg p-1 md:flex">
           {links.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="text-foreground/80 font-semibold font-[family-name:var(--font-manrope)]  hover:text-foreground hover:bg-foreground/[0.06] rounded-md px-4 py-2 text-[15px] transition-colors"
+              className="text-foreground/80 hover:text-foreground hover:bg-foreground/[0.06] rounded-md px-3 py-2 font-[family-name:var(--font-manrope)] text-sm font-semibold transition-colors lg:px-4 lg:text-[15px]"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        {/* Region + CTA */}
-        <div className="col-start-3 flex items-center gap-3 justify-self-end">
+        {/* Region + CTA + mobile menu */}
+        <div className="flex items-center gap-2 justify-self-end sm:gap-3 md:col-start-3 md:row-start-1">
           <RegionSwitcher geo={geo} />
 
-          <Button
-            asChild
-            className="rounded-md bg-[#c6f135] px-5 font-[family-name:var(--font-manrope)] font-bold tracking-tight !text-black hover:bg-[#b8e32a]"
-          >
-            <Link href="/sign-up">Start free</Link>
-          </Button>
+          {/* Clerk-backed: sign in / start free when signed out, avatar menu when signed in */}
+          <UserButton />
+
+          <MobileNav links={links} />
         </div>
       </div>
     </header>
   )
 }
+
+// Also available as a named import: import { Navbar } from "@/components/custom/Navbar"
+export { Navbar }

@@ -1,63 +1,33 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { createContext, useContext, useMemo, useRef, useState } from "react"
 import { ArrowUpRight, Check, Plus, Send } from "lucide-react"
 
+import {
+  buildHeroData,
+  type HeroData,
+  type Invoice,
+  type Payable,
+  type RangeKey,
+  type Status,
+} from "@/lib/hero-data"
+import type { Geo } from "@/lib/geo"
 import { cn } from "@/lib/utils"
 
 /* ------------------------------------------------------------------ */
 /*  Types + data (swap freely)                                         */
 /* ------------------------------------------------------------------ */
 
-type Status = "paid" | "pending" | "overdue"
 type Filter = "all" | Status
-type RangeKey = "7D" | "30D" | "90D"
-type Item = { name: string; qty: number; rate: number }
-type Invoice = { id: string; client: string; due: string; status: Status; items: Item[] }
-type Payable = { id: string; name: string; due: string; amount: number; paid: boolean }
 
-const TAX = 0.05
+/** Region-specific data (currency, names, tax, dates) is provided once at the top of the row. */
+const HeroCtx = createContext<HeroData | null>(null)
 
-const seedInvoices: Invoice[] = [
-  { id: "INV-1042", client: "Acme Traders", due: "24 Feb", status: "paid",
-    items: [{ name: "Fabric roll", qty: 30, rate: 1000 }, { name: "Packaging", qty: 15, rate: 1000 }] },
-  { id: "INV-1041", client: "Sharma & Co", due: "26 Feb", status: "pending",
-    items: [{ name: "Cotton thread", qty: 60, rate: 150 }, { name: "Labels", qty: 30, rate: 100 }] },
-  { id: "INV-1040", client: "Verma Textiles", due: "18 Feb", status: "paid",
-    items: [{ name: "Bulk fabric", qty: 100, rate: 800 }, { name: "Dyeing", qty: 100, rate: 200 }] },
-  { id: "INV-1039", client: "Kapoor Retail", due: "10 Feb", status: "overdue",
-    items: [{ name: "Sample sets", qty: 20, rate: 400 }] },
-  { id: "INV-1038", client: "Singh Foods", due: "05 Mar", status: "pending",
-    items: [{ name: "Gift boxes", qty: 500, rate: 500 }] },
-]
-
-const seedPayables: Payable[] = [
-  { id: "p1", name: "Supplier payout", due: "16 Feb", amount: 281170, paid: true },
-  { id: "p2", name: "Payroll", due: "20 Feb", amount: 181360, paid: false },
-  { id: "p3", name: "Warehouse rent", due: "21 Feb", amount: 59250, paid: false },
-]
-
-const ranges: Record<RangeKey, { labels: string[]; values: number[]; delta: string }> = {
-  "7D": {
-    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    values: [52000, 114790, 68000, 91000, 76000, 48000, 36460],
-    delta: "+12.4%",
-  },
-  "30D": {
-    labels: ["1–3", "4–6", "7–9", "10–12", "13–15", "16–18", "19–21", "22–24", "25–27", "28–30"],
-    values: [210000, 265000, 240000, 298000, 226000, 310000, 255000, 262350, 198000, 223000],
-    delta: "+8.1%",
-  },
-  "90D": {
-    labels: ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"],
-    values: [520000, 545000, 580000, 560000, 600000, 640000, 610000, 590000, 630000, 660000, 640000, 617800],
-    delta: "+15.6%",
-  },
+function useHero() {
+  const v = useContext(HeroCtx)
+  if (!v) throw new Error("useHero must be used inside <HeroCards>")
+  return v
 }
-
-// used when "New" is pressed
-const clientPool = ["Gupta Exports", "Mehta Traders", "Rao & Sons", "Iyer Textiles", "Khan Enterprises", "Bose Retail"]
-const dueDates = ["28 Feb", "02 Mar", "07 Mar", "10 Mar", "14 Mar", "18 Mar"]
 
 const statusMeta: Record<Status, { label: string; dot: string }> = {
   paid: { label: "Paid", dot: "bg-[#c6f135]" },
@@ -69,9 +39,8 @@ const statusMeta: Record<Status, { label: string; dot: string }> = {
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-const inr = (n: number) => "₹" + n.toLocaleString("en-IN")
 const subtotalOf = (inv: Invoice) => inv.items.reduce((s, i) => s + i.qty * i.rate, 0)
-const taxOf = (inv: Invoice) => Math.round(subtotalOf(inv) * TAX)
+const taxOf = (inv: Invoice) => Math.round(subtotalOf(inv) * inv.taxRate)
 const totalOf = (inv: Invoice) => subtotalOf(inv) + taxOf(inv)
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 
@@ -103,7 +72,11 @@ function Tabs<T extends string>({
   label: string
 }) {
   return (
-    <div role="tablist" aria-label={label} className="bg-foreground/[0.06] flex rounded-full p-0.5 text-[11px]">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="bg-foreground/[0.06] flex max-w-full overflow-x-auto rounded-full p-0.5 text-[11px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -111,7 +84,7 @@ function Tabs<T extends string>({
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-full px-2.5 py-1 font-medium transition-colors",
+            "rounded-full px-2.5 py-1.5 font-medium whitespace-nowrap transition-colors sm:py-1",
             o.value === value ? "bg-[#c6f135] text-black" : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -124,6 +97,7 @@ function Tabs<T extends string>({
 
 /** Smooth line + area chart. Hover (or touch) to read a point; the peak is shown at rest. */
 function Sparkline({ values, labels }: { values: number[]; labels: string[] }) {
+  const { fmt } = useHero()
   const W = 380
   const H = 180
   const TOP = 34
@@ -151,16 +125,20 @@ function Sparkline({ values, labels }: { values: number[]; labels: string[] }) {
   const area = `${line} L${pts[pts.length - 1][0]} ${H} L${pts[0][0]} ${H} Z`
   const [ax, ay] = pts[active]
 
+  function pick(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect()
+    const i = Math.round(((e.clientX - r.left) / r.width) * (values.length - 1))
+    setHover(Math.min(values.length - 1, Math.max(0, i)))
+  }
+
   return (
     <div className="mt-auto">
       <div
-        className="relative touch-none"
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          const i = Math.round(((e.clientX - r.left) / r.width) * (values.length - 1))
-          setHover(Math.min(values.length - 1, Math.max(0, i)))
-        }}
-        onPointerLeave={() => setHover(null)}
+        className="relative"
+        onPointerDown={pick}
+        onPointerMove={pick}
+        // mouse: reset when it leaves. touch: keep the tapped point until the next tap
+        onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
       >
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="Revenue trend">
           <defs>
@@ -182,7 +160,7 @@ function Sparkline({ values, labels }: { values: number[]; labels: string[] }) {
             top: `calc(${(ay / H) * 100}% - 12px)`,
           }}
         >
-          {labels[active]} · {inr(values[active])}
+          {labels[active]} · {fmt(values[active])}
         </div>
       </div>
 
@@ -199,10 +177,11 @@ function Sparkline({ values, labels }: { values: number[]; labels: string[] }) {
 /* ------------------------------------------------------------------ */
 
 function RevenueCard({ range, onRange }: { range: RangeKey; onRange: (r: RangeKey) => void }) {
+  const { fmt, ranges } = useHero()
   const { values, labels, delta } = ranges[range]
 
   return (
-    <div className={cn(surface, "flex h-[400px] w-[420px] flex-col p-5")}>
+    <div className={cn(surface, "flex h-[400px] w-full flex-col p-5")}>
       <div className="flex items-center justify-between">
         <h3 className="text-[15px] font-semibold tracking-tight">Revenue</h3>
         <Tabs
@@ -215,7 +194,7 @@ function RevenueCard({ range, onRange }: { range: RangeKey; onRange: (r: RangeKe
 
       <div className="mt-4 flex items-baseline gap-3">
         <span className="text-[34px] leading-none font-semibold tracking-tight tabular-nums">
-          {inr(sum(values))}
+          {fmt(sum(values))}
         </span>
         <span className="inline-flex items-center gap-0.5 text-xs font-medium text-emerald-500">
           <ArrowUpRight className="size-3.5" />
@@ -244,10 +223,11 @@ function InvoicesCard({
   onSelect: (id: string) => void
   onNew: () => void
 }) {
+  const { fmt } = useHero()
   const rows = filter === "all" ? invoices : invoices.filter((i) => i.status === filter)
 
   return (
-    <div className={cn(surface, "flex h-[400px] w-[380px] flex-col p-5")}>
+    <div className={cn(surface, "flex h-[400px] w-full flex-col p-5")}>
       <div className="flex items-center justify-between">
         <div className="flex items-baseline gap-2">
           <h3 className="text-[15px] font-semibold tracking-tight">Invoices</h3>
@@ -291,7 +271,7 @@ function InvoicesCard({
                   {inv.id}
                 </span>
               </span>
-              <span className="text-[13px] tabular-nums">{inr(totalOf(inv))}</span>
+              <span className="text-[13px] tabular-nums">{fmt(totalOf(inv))}</span>
             </button>
           </li>
         ))}
@@ -314,10 +294,11 @@ function InvoiceCard({
   onSetPaid: (id: string, paid: boolean) => void
   onRemind: (id: string) => void
 }) {
+  const { fmt, tax } = useHero()
   const meta = statusMeta[invoice.status]
 
   return (
-    <div className={cn(surface, "flex h-[400px] w-[330px] flex-col p-5")}>
+    <div className={cn(surface, "flex h-[400px] w-full flex-col p-5")}>
       <div className="flex items-center justify-between">
         <span className="text-muted-foreground font-[family-name:var(--font-dm-mono)] text-[11px]">
           {invoice.id}
@@ -337,19 +318,19 @@ function InvoiceCard({
             <span className="text-muted-foreground">
               {it.name} × {it.qty}
             </span>
-            <span className="tabular-nums">{inr(it.qty * it.rate)}</span>
+            <span className="tabular-nums">{fmt(it.qty * it.rate)}</span>
           </li>
         ))}
         <li className="text-muted-foreground flex justify-between">
-          <span>Tax 5%</span>
-          <span className="tabular-nums">{inr(taxOf(invoice))}</span>
+          <span>{tax.text}</span>
+          <span className="tabular-nums">{fmt(taxOf(invoice))}</span>
         </li>
       </ul>
 
       <div className="mt-3 flex items-end justify-between border-t pt-3">
         <span className="text-muted-foreground text-xs">Total</span>
         <span className="text-[28px] leading-none font-semibold tracking-tight tabular-nums">
-          {inr(totalOf(invoice))}
+          {fmt(totalOf(invoice))}
         </span>
       </div>
 
@@ -388,6 +369,7 @@ function ReceivablesCard({
   reminded: Set<string>
   onRemindAll: () => void
 }) {
+  const { fmt } = useHero()
   const open = invoices.filter((i) => i.status !== "paid")
   const outstanding = sum(open.map(totalOf))
   const collected = sum(invoices.filter((i) => i.status === "paid").map(totalOf))
@@ -396,7 +378,7 @@ function ReceivablesCard({
   const allReminded = open.length > 0 && open.every((i) => reminded.has(i.id))
 
   return (
-    <div className={cn(surface, "flex h-[160px] w-[300px] flex-col p-4")}>
+    <div className={cn(surface, "flex h-[160px] w-full flex-col p-4")}>
       <div className="flex items-center justify-between">
         <span className="text-muted-foreground text-xs">Outstanding</span>
         <button
@@ -418,7 +400,7 @@ function ReceivablesCard({
       </div>
 
       <span className="mt-1 text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
-        {inr(outstanding)}
+        {fmt(outstanding)}
       </span>
 
       <div className="bg-foreground/10 mt-3 h-1.5 overflow-hidden rounded-full">
@@ -428,9 +410,9 @@ function ReceivablesCard({
         />
       </div>
 
-      <div className="text-muted-foreground mt-auto flex justify-between text-[11px]">
+      <div className="text-muted-foreground mt-auto flex flex-wrap justify-between gap-x-3 text-[11px]">
         <span>
-          {open.length} open · {inr(overdue)} overdue
+          {open.length} open · {fmt(overdue)} overdue
         </span>
         <span>{pct}% collected</span>
       </div>
@@ -445,14 +427,15 @@ function PayablesCard({
   payables: Payable[]
   onToggle: (id: string) => void
 }) {
+  const { fmt } = useHero()
   const due = sum(payables.filter((p) => !p.paid).map((p) => p.amount))
 
   return (
-    <div className={cn(surface, "h-[224px] w-[300px] p-4")}>
+    <div className={cn(surface, "h-[224px] w-full p-4")}>
       <div className="flex items-baseline justify-between">
         <h3 className="text-[15px] font-semibold tracking-tight">Payables</h3>
         <span className="text-muted-foreground text-xs tabular-nums">
-          {due === 0 ? "All paid" : `${inr(due)} due`}
+          {due === 0 ? "All paid" : `${fmt(due)} due`}
         </span>
       </div>
 
@@ -479,7 +462,7 @@ function PayablesCard({
                 <span className="text-muted-foreground text-[10px]">{p.due}</span>
               </span>
               <span className={cn("text-[12px] tabular-nums", p.paid && "text-muted-foreground")}>
-                {inr(p.amount)}
+                {fmt(p.amount)}
               </span>
             </button>
           </li>
@@ -490,32 +473,49 @@ function PayablesCard({
 }
 
 /* ------------------------------------------------------------------ */
+/*  Layout helper                                                      */
+/* ------------------------------------------------------------------ */
+
+/** A snap-point on phones; just a grid cell from `md` up. */
+function Slide({ children }: { children: React.ReactNode }) {
+  return <div className="w-[min(86vw,22rem)] shrink-0 snap-center md:w-auto md:min-w-0 md:shrink">{children}</div>
+}
+
+/* ------------------------------------------------------------------ */
 /*  Wired-up row                                                       */
 /* ------------------------------------------------------------------ */
 
-export function HeroCards() {
-  const [invoices, setInvoices] = useState<Invoice[]>(seedInvoices)
-  const [selectedId, setSelectedId] = useState("INV-1041")
+/** Pass the visitor's `geo`; the whole row rebuilds (fresh data, fresh state) when the region changes. */
+export function HeroCards({ geo }: { geo: Geo }) {
+  return <HeroCardsInner key={`${geo.country}-${geo.currency}`} geo={geo} />
+}
+
+function HeroCardsInner({ geo }: { geo: Geo }) {
+  const data = useMemo(() => buildHeroData(geo), [geo])
+
+  const [invoices, setInvoices] = useState<Invoice[]>(data.invoices)
+  const [selectedId, setSelectedId] = useState((data.invoices[1] ?? data.invoices[0]).id)
   const [filter, setFilter] = useState<Filter>("all")
   const [reminded, setReminded] = useState<Set<string>>(() => new Set())
   const [range, setRange] = useState<RangeKey>("7D")
-  const [payables, setPayables] = useState<Payable[]>(seedPayables)
-  const nextNo = useRef(1043)
+  const [payables, setPayables] = useState<Payable[]>(data.payables)
+  const nextNo = useRef(data.nextNo)
 
   const selected = invoices.find((i) => i.id === selectedId) ?? invoices[0]
 
   function addInvoice() {
     const n = nextNo.current++
-    const k = n - 1043
+    const k = n - data.nextNo
     const qty = 10 + ((k * 7) % 25)
     const inv: Invoice = {
-      id: `INV-${n}`,
-      client: clientPool[k % clientPool.length],
-      due: dueDates[k % dueDates.length],
+      id: `${data.prefix}-${n}`,
+      client: data.clientPool[k % data.clientPool.length],
+      due: data.dueDates[k % data.dueDates.length],
       status: "pending",
+      taxRate: data.tax.rate,
       items: [
-        { name: "Fabric roll", qty, rate: 1000 },
-        { name: "Packaging", qty: Math.ceil(qty / 2), rate: 800 },
+        { name: "Fabric roll", qty, rate: data.rate(1000) },
+        { name: "Packaging", qty: Math.ceil(qty / 2), rate: data.rate(800) },
       ],
     }
     setInvoices((prev) => [inv, ...prev])
@@ -546,29 +546,52 @@ export function HeroCards() {
   }
 
   return (
-    <div role="group" aria-label="Interactive product preview" className="flex w-max items-end gap-5">
-      <RevenueCard range={range} onRange={setRange} />
+    <HeroCtx.Provider value={data}>
+      <div
+        role="group"
+        aria-label="Interactive product preview"
+        className={cn(
+          "mx-auto max-w-[1400px]",
+          // phones: swipeable row, next card peeks in
+          "flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pt-1 pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          // tablets / small laptops: 2 x 2 grid
+          "md:grid md:grid-cols-2 md:gap-5 md:snap-none md:overflow-visible md:px-0 md:pt-0 md:pb-0",
+          // wide screens: one row
+          "xl:grid-cols-[1.12fr_1fr_0.88fr_0.8fr] xl:items-end"
+        )}
+      >
+        <Slide>
+          <RevenueCard range={range} onRange={setRange} />
+        </Slide>
 
-      <InvoicesCard
-        invoices={invoices}
-        filter={filter}
-        onFilter={setFilter}
-        selectedId={selected.id}
-        onSelect={setSelectedId}
-        onNew={addInvoice}
-      />
+        <Slide>
+          <InvoicesCard
+            invoices={invoices}
+            filter={filter}
+            onFilter={setFilter}
+            selectedId={selected.id}
+            onSelect={setSelectedId}
+            onNew={addInvoice}
+          />
+        </Slide>
 
-      <InvoiceCard
-        invoice={selected}
-        reminded={reminded.has(selected.id)}
-        onSetPaid={setPaid}
-        onRemind={remind}
-      />
+        <Slide>
+          <InvoiceCard
+            invoice={selected}
+            reminded={reminded.has(selected.id)}
+            onSetPaid={setPaid}
+            onRemind={remind}
+          />
+        </Slide>
 
-      <div className="flex flex-col gap-4">
-        <ReceivablesCard invoices={invoices} reminded={reminded} onRemindAll={remindAll} />
-        <PayablesCard payables={payables} onToggle={togglePayable} />
+        <Slide>
+          {/* 160 + 16 + 224 = 400px, same height as its neighbours */}
+          <div className="flex flex-col gap-4">
+            <ReceivablesCard invoices={invoices} reminded={reminded} onRemindAll={remindAll} />
+            <PayablesCard payables={payables} onToggle={togglePayable} />
+          </div>
+        </Slide>
       </div>
-    </div>
+    </HeroCtx.Provider>
   )
 }

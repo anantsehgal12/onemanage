@@ -2,6 +2,7 @@
 
 import { useTransition } from "react"
 import { Check, ChevronDown, Globe } from "lucide-react"
+// @ts-expect-error flag-icons ships CSS without TypeScript declarations
 import "flag-icons/css/flag-icons.min.css"
 
 import {
@@ -42,23 +43,29 @@ export function RegionSwitcher({ geo }: { geo: Geo }) {
         <button
           aria-label={`Region: ${geo.name}. Change region`}
           className={cn(
-            "bg-foreground/[0.15] hover:bg-foreground/[0.2] inline-flex items-center gap-2 rounded-md px-3 py-2",
+            // 40px tall = comfortable tap target; compact (flag + chevron) on phones
+            "bg-foreground/[0.15] hover:bg-foreground/[0.2] inline-flex h-10 items-center gap-2 rounded-md px-2.5 sm:px-3",
             "font-[family-name:var(--font-manrope)] text-sm font-semibold transition-colors outline-none",
             "focus-visible:ring-2 focus-visible:ring-[#c6f135]",
             pending && "opacity-60"
           )}
         >
           <Flag code={geo.country} className="text-base" />
-          <span className="hidden max-w-[9rem] truncate sm:inline">{geo.name}</span>
+          <span className="hidden max-w-[9rem] truncate sm:inline md:hidden lg:inline">{geo.name}</span>
           <span className="text-foreground/60 hidden md:inline">{geo.currency}</span>
           <ChevronDown className="text-foreground/60 size-3.5" />
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="max-h-80 w-64 overflow-y-auto">
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        collisionPadding={16}
+        className="max-h-[min(20rem,70dvh)] w-[min(16rem,calc(100vw-2rem))] overflow-y-auto"
+      >
         <DropdownMenuLabel className="text-muted-foreground text-xs">Region</DropdownMenuLabel>
 
-        <DropdownMenuItem onSelect={() => choose(null)} className="gap-2.5">
+        <DropdownMenuItem onSelect={() => choose(null)} className="min-h-10 gap-2.5 sm:min-h-8">
           <Globe className="text-muted-foreground size-4" />
           <span className="flex-1">Detect automatically</span>
         </DropdownMenuItem>
@@ -66,7 +73,11 @@ export function RegionSwitcher({ geo }: { geo: Geo }) {
         <DropdownMenuSeparator />
 
         {COUNTRIES.map((c) => (
-          <DropdownMenuItem key={c.code} onSelect={() => choose(c.code)} className="gap-2.5">
+          <DropdownMenuItem
+            key={c.code}
+            onSelect={() => choose(c.code)}
+            className="min-h-10 gap-2.5 sm:min-h-8"
+          >
             <Flag code={c.code} />
             <span className="flex-1 truncate">{c.name}</span>
             {c.code === geo.country ? (
