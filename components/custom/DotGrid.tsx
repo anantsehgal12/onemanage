@@ -18,6 +18,8 @@ type DotGridProps = {
   accent?: string
   /** deeper shade of the accent, used to outline lit dots so lime stays visible on light backgrounds */
   accentInk?: string
+  /** fade the dots out towards the bottom edge. Off by default so the grid looks the same everywhere. */
+  fadeBottom?: boolean
   className?: string
 }
 
@@ -47,6 +49,7 @@ export function DotGrid({
   color,
   accent = "#c6f135",
   accentInk = "#5f7d0a",
+  fadeBottom = false,
   className,
 }: DotGridProps) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -293,8 +296,7 @@ export function DotGrid({
       aria-hidden="true"
       className={cn(
         "text-foreground pointer-events-none absolute inset-0 -z-10 size-full",
-        // fade the dots out towards the bottom so they don't compete with the cards
-        "[mask-image:linear-gradient(to_bottom,#000_55%,transparent)]",
+        fadeBottom && "[mask-image:linear-gradient(to_bottom,#000_55%,transparent)]",
         className
       )}
     />
