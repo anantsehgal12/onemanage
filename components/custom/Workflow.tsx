@@ -10,6 +10,7 @@ import {
   RefreshCw,
   TrendingUp,
   Wallet,
+  WorkflowIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -118,7 +119,7 @@ function Spokes() {
 /*  Section                                                            */
 /* ------------------------------------------------------------------ */
 
-export function Modules({ geo }: { geo: Geo }) {
+export function Workflow({ geo }: { geo: Geo }) {
   const isIndia = geo.country === "IN"
 
   const left: Mod[] = [
@@ -139,7 +140,7 @@ export function Modules({ geo }: { geo: Geo }) {
   ]
 
   return (
-    <section id="modules" className="relative dark:bg-black/60 max-w-[1500px] mx-auto rounded-4xl px-4 pt-8 pb-20 md:pb-28">
+    <section id="workflow" className="relative dark:bg-black/60 max-w-[1500px] mx-auto rounded-4xl px-4 pt-8 pb-20 md:pb-28">
       <style>{`
         @keyframes om-w-flow { to { stroke-dashoffset: -9; } }
         .om-w-flow { stroke-dasharray: 4 5; animation: om-w-flow .9s linear infinite; }
@@ -157,8 +158,8 @@ export function Modules({ geo }: { geo: Geo }) {
       {/* Heading */}
       <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
         <span className="border-foreground/10 bg-card inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium shadow-sm">
-          <Layers className="size-4" />
-          Modules
+          <WorkflowIcon className='size-4' />
+          Workflow
         </span>
         <h2 className="mt-5 font-[family-name:var(--font-manrope)] text-[32px] leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl">
           Run the whole business from one place

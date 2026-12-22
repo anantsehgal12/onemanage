@@ -4,15 +4,17 @@ import { MobileNav } from "@/components/custom/MobileNav"
 import { RegionSwitcher } from "@/components/custom/RegionSwitcher"
 import type { Geo } from "@/lib/geo"
 import { UserButton } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button"
 
 const links = [
   { label: "Product", href: "#product" },
-  { label: "Modules", href: "#modules" },
   { label: "Workflow", href: "#workflow" },
   { label: "Pricing", href: "#pricing" },
+  { label: "Contact", href: "/contact"}
 ]
 
 export default function Navbar({ geo }: { geo: Geo }) {
+  const dash = process.env.DASH
   return (
     <header className="w-full px-4 py-4 sm:px-6 md:py-5 lg:px-12 xl:px-24">
       {/* 2 columns (logo | actions) below md, 3 columns (logo | pill | actions) from md up */}
@@ -45,7 +47,13 @@ export default function Navbar({ geo }: { geo: Geo }) {
 
           {/* Clerk-backed: sign in / start free when signed out, avatar menu when signed in */}
           <UserButton />
-
+          <Button
+            asChild
+            className="h-10 w-25 rounded-md bg-[#c6f135] font-[family-name:var(--font-manrope)] font-bold tracking-tight !text-black hover:bg-[#b8e32a]"
+          >
+            <Link href={dash ?? '/'}>Start free</Link>
+          </Button>
+          
           <MobileNav links={links} />
         </div>
       </div>
@@ -53,5 +61,3 @@ export default function Navbar({ geo }: { geo: Geo }) {
   )
 }
 
-// Also available as a named import: import { Navbar } from "@/components/custom/Navbar"
-export { Navbar }

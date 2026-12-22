@@ -50,6 +50,8 @@ const quietBtn =
 function AccountFooter({ onNavigate }: { onNavigate: () => void }) {
   const { isLoaded, isSignedIn } = useUser()
   const { signOut, openUserProfile } = useClerk()
+  const auth = process.env.AUTHURL
+  const dash = process.env.DASH
 
   if (!isLoaded) return <div aria-hidden className="bg-foreground/[0.1] h-12 animate-pulse rounded-md" />
 
@@ -57,12 +59,12 @@ function AccountFooter({ onNavigate }: { onNavigate: () => void }) {
     return (
       <div className="flex flex-col gap-2">
         <Button asChild className={limeBtn}>
-          <Link href="/sign-up" onClick={onNavigate}>
+          <Link href={auth ?? '/'} onClick={onNavigate}>
             Start free
           </Link>
         </Button>
         <Link
-          href="/sign-in"
+          href={auth ?? '/'}
           onClick={onNavigate}
           className="hover:bg-foreground/[0.06] flex h-10 items-center justify-center rounded-md font-[family-name:var(--font-manrope)] text-sm font-semibold transition-colors"
         >
@@ -78,7 +80,7 @@ function AccountFooter({ onNavigate }: { onNavigate: () => void }) {
         </div>
 
       <Button asChild className={limeBtn}>
-        <Link href="/dashboard" onClick={onNavigate}>
+        <Link href={dash ?? '/'} onClick={onNavigate}>
           <LayoutDashboard className="size-4" />
           Dashboard
         </Link>

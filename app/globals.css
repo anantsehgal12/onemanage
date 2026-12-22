@@ -98,6 +98,11 @@
 * {
   box-sizing: border-box;
 }
+/* text selection: the same lime as the rest of the site */
+::selection {
+  background-color: #c6f135;
+  color: #101614;
+}
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;

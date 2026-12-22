@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DM_Mono, Manrope } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
+import { Cursor } from "@/components/custom/Cursor";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const dmMono = DM_Mono({
@@ -25,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${manrope.variable} ${manrope.className} ${dmMono.variable} font-sans`}
+        className={`${manrope.variable} ${manrope.className} ${dmMono.variable} font-sans <body className="selection:bg-[#c6f135] selection:text-[#101614]">`}
       >
         <ThemeProvider
           attribute="class"
@@ -34,7 +35,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ClerkProvider>
-            <TooltipProvider>{children}</TooltipProvider>
+            <TooltipProvider>
+              <Cursor />
+              {children}
+            </TooltipProvider>
           </ClerkProvider>
         </ThemeProvider>
       </body>

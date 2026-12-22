@@ -3,7 +3,7 @@ import { DotGrid } from "@/components/custom/DotGrid"
 import { Features } from "@/components/custom/Features";
 import { Footer } from "@/components/custom/Footer";
 import { Hero } from "@/components/custom/Hero"
-import { Modules } from "@/components/custom/Modules";
+import { Workflow } from "@/components/custom/Workflow";
 import Navbar from "@/components/custom/Navbar"
 import { Pricing } from "@/components/custom/Pricing";
 import { detectGeo } from "@/lib/geo"
@@ -25,7 +25,7 @@ export default async function Home({
         <Navbar geo={geo} />
         <Hero geo={geo} />
         <Features geo={geo}/>
-        <Modules geo={geo} />
+        <Workflow geo={geo} />
         <Pricing geo={geo}/>
         <Footer geo={geo}/>
       </div>

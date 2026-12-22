@@ -3,6 +3,7 @@
 
 export type FooterLink = { label: string; href: string; external?: boolean }
 export type FooterColumn = { title: string; links: FooterLink[] }
+const auth = process.env.AUTH
 
 export const FOOTER = {
   brandTagline: "Billing, expenses, payroll and stock in one place, so every number is already reconciled.",
@@ -11,7 +12,7 @@ export const FOOTER = {
   cta: {
     title: "Ready for total clarity?",
     subtitle: "Start free in minutes. No card, no setup fees, and your data stays yours.",
-    primary: { label: "Start free", href: "/sign-up" },
+    primary: { label: "Start free", href: {auth} },
     secondary: { label: "Talk to sales", href: "/contact" },
   },
 

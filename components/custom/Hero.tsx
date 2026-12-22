@@ -9,6 +9,7 @@ import type { Geo } from "@/lib/geo"
 /* ------------------------------------------------------------------ */
 
 export function Hero({ geo }: { geo: Geo }) {
+  const auth = process.env.AUTHURL
   return (
     <section className="p-3 md:p-4">
       {/* keyframes for the hand-drawn circle */}
@@ -85,7 +86,7 @@ export function Hero({ geo }: { geo: Geo }) {
             asChild
             className="mt-7 h-12 w-full max-w-xs rounded-md bg-[#c6f135] px-10 font-[family-name:var(--font-manrope)] font-bold tracking-tight !text-black hover:bg-[#b8e32a] sm:mt-8 sm:w-auto sm:px-14"
           >
-            <Link href="/sign-up">Start free</Link>
+            <Link href={auth ?? '/'}>Start free</Link>
           </Button>
         </div>
 

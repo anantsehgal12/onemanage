@@ -10,6 +10,7 @@ import { SCALE, nice, taxLabelFor } from "@/lib/hero-data"
 /* ------------------------------------------------------------------ */
 
 export type BillingCycle = "monthly" | "yearly"
+const auth = process.env.AUTH
 
 export type Plan = {
   id: string
@@ -110,7 +111,7 @@ export const PLANS: Plan[] = [
     tagline: "For growing companies with payroll, stock and a team.",
     monthlyInr: 2499,
     unit: "per month",
-    cta: { label: "Start 14-day trial", href: "/sign-up?plan=business" },
+    cta: { label: "Start 14-day trial", href: auth ?? "/" },
     featuresIntro: "Everything in Growth, plus:",
     features: [
       "Up to 25 users",
