@@ -1,5 +1,7 @@
-import type { Appearance } from "@clerk/nextjs/types"
+import type { ComponentProps } from "react"
+import type { ClerkProvider } from "@clerk/nextjs"
 
+type Appearance = NonNullable<ComponentProps<typeof ClerkProvider>["appearance"]>
 /**
  * Theme-adaptive Clerk appearance matching the oneManage design system:
  * - Lime accent: #c6f135
@@ -7,7 +9,7 @@ import type { Appearance } from "@clerk/nextjs/types"
  * - Rounded-3xl frosted card + Manrope typography
  */
 export const oneManageClerkAppearance: Appearance = {
-  layout: {
+    options: {
     socialButtonsPlacement: "top",
     socialButtonsVariant: "blockButton",
     showOptionalFields: false,
@@ -16,12 +18,12 @@ export const oneManageClerkAppearance: Appearance = {
   },
   variables: {
     colorPrimary: "#c6f135",
-    colorTextOnPrimaryBackground: "#000000",
+    colorPrimaryForeground: "#000000",
     colorBackground: "transparent",
-    colorText: "var(--foreground)",
-    colorTextSecondary: "var(--muted-foreground)",
-    colorInputBackground: "color-mix(in oklab, var(--foreground) 4%, transparent)",
-    colorInputText: "var(--foreground)",
+    colorForeground: "var(--foreground)",
+    colorMutedForeground: "var(--muted-foreground)",
+    colorInput: "color-mix(in oklab, var(--foreground) 4%, transparent)",
+    colorInputForeground: "var(--foreground)",
     colorDanger: "#ef4444",
     colorSuccess: "#22c55e",
     fontFamily: "var(--font-manrope), sans-serif",
