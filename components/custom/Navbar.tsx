@@ -3,8 +3,9 @@ import Link from "next/link"
 import { MobileNav } from "@/components/custom/MobileNav"
 import { RegionSwitcher } from "@/components/custom/RegionSwitcher"
 import type { Geo } from "@/lib/geo"
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button"
+import { redirect } from "next/navigation";
 
 const links = [
   { label: "Product", href: "#product" },
@@ -14,7 +15,9 @@ const links = [
 ]
 
 export default function Navbar({ geo }: { geo: Geo }) {
+  const auth = process.env.AUTHURL
   const dash = process.env.DASH
+  
   return (
     <header className="w-full px-4 py-4 sm:px-6 md:py-5 lg:px-12 xl:px-24">
       {/* 2 columns (logo | actions) below md, 3 columns (logo | pill | actions) from md up */}
@@ -51,7 +54,7 @@ export default function Navbar({ geo }: { geo: Geo }) {
             asChild
             className="h-10 w-25 rounded-md bg-[#c6f135] font-[family-name:var(--font-manrope)] font-bold tracking-tight !text-black hover:bg-[#b8e32a]"
           >
-            <Link href={dash ?? '/'}>Start free</Link>
+            <Link href={auth ?? dash ?? '/'}>Start free</Link>
           </Button>
           
           <MobileNav links={links} />

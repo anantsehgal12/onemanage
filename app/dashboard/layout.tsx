@@ -1,24 +1,24 @@
+'use client'
 import { AppSidebar } from "@/components/app-sidebar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { useUser } from "@clerk/nextjs";
+import { redirect } from "next/navigation";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const {isSignedIn}= useUser()
+  const auth = process.env.AUTHURL ?? '/auth'
+  if (!isSignedIn){
+    redirect(auth)
+  }
   return (
     <SidebarProvider>
       <AppSidebar />
