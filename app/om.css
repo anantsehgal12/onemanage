@@ -1,0 +1,45 @@
+.om{--lime:#c6f135;--ink:#151a0b;--bg:#f7f8f3;--line:#dde1d0;min-height:100vh;background:var(--bg);color:var(--ink);padding:32px 20px;color-scheme:light}
+.om *{box-sizing:border-box}
+.om main{max-width:960px;margin:auto}
+.om h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:24px 0}
+.om h2{font-size:1.25rem;font-weight:800;margin:24px 0 8px}
+.om a{color:inherit}
+.om label{display:block;margin:16px 0;font-weight:600}
+.om input,.om select{display:block;width:100%;margin-top:6px;padding:14px;font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px}
+.om input:focus,.om select:focus{border-color:var(--ink);box-shadow:0 0 0 4px var(--lime);outline:none}
+.om button,.om .btn{display:inline-block;margin:8px 8px 0 0;padding:13px 24px;font:inherit;font-weight:700;color:var(--ink);background:var(--lime);border:1.5px solid var(--lime);border-radius:12px;text-decoration:none;cursor:pointer;transition:transform .15s}
+.om button:hover,.om .btn:hover{transform:translateY(-2px)}
+.om button:disabled{opacity:.55;cursor:wait}
+.om .ghost{background:transparent;border-color:var(--ink)}
+.om button:focus-visible,.om a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.om .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:48px;align-items:start}
+.om .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+
+/* onboarding */
+.om.onboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));padding:0}
+.om .stage{display:grid;place-items:center;background:var(--lime);padding:48px 24px}
+.om .pass{width:min(100%,360px);min-height:380px;padding:28px;background:var(--ink);color:#fff;border-radius:28px;transform:rotate(-3deg);transition:transform .4s}
+.om .pass:hover{transform:rotate(0)}
+.om .mark{display:grid;place-items:center;width:80px;height:80px;border-radius:22px;background:var(--lime);color:var(--ink);font-size:2.4rem;font-weight:800;animation:pop .4s}
+.om .pass h2{font-size:1.8rem;overflow-wrap:anywhere}
+.om .pass p{overflow-wrap:anywhere;animation:in .4s}
+.om .panel{align-self:center;width:100%;max-width:520px;margin:auto;padding:48px 28px}
+.om .dots{display:flex;gap:8px}
+.om .dots i{flex:1;height:8px;border-radius:8px;background:var(--line);transition:background .4s}
+.om .dots i.on{background:var(--lime)}
+.om .step{animation:in .45s cubic-bezier(.2,.8,.2,1)}
+
+/* dashboard */
+.om .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:1.2rem}
+.om .banner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin:24px 0;padding:32px;background:var(--lime);border-radius:24px}
+.om .banner h1{margin:0}
+.om .banner .btn{background:var(--ink);border-color:var(--ink);color:#fff}
+.om .org{display:flex;align-items:center;gap:16px;margin:12px 0;padding:18px;background:#fff;border:1.5px solid var(--line);border-radius:18px;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.om .org:hover{border-color:var(--ink);box-shadow:6px 6px 0 var(--lime)}
+.om .org span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;font-size:1.15rem}
+.om .org .mark{width:52px;height:52px;border-radius:14px;font-size:1.4rem;animation:none}
+.om .org small{text-transform:capitalize}
+
+@keyframes in{from{opacity:0;transform:translateX(24px)}}
+@keyframes pop{from{transform:scale(.5) rotate(-20deg)}}
+@media(prefers-reduced-motion:reduce){.om *{animation:none!important;transition:none!important}}

@@ -1,39 +1,25 @@
-'use client'
-import { AppSidebar } from "@/components/app-sidebar"
-import { Separator } from "@/components/ui/separator"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { useUser } from "@clerk/nextjs";
-import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+import { and, eq, isNotNull } from "drizzle-orm";
+import AppSidebar from "@/components/app-sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { db } from "@/lib/db";
+import { organizations as o, organizationMembers as m } from "@/db/schema";
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const {isSignedIn}= useUser()
-  const auth = process.env.AUTHURL ?? '/auth'
-  if (!isSignedIn){
-    redirect(auth)
-  }
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const { userId } = await auth();
+  const orgs = userId
+    ? await db.select({ id: o.id, name: o.name }).from(m).innerJoin(o, eq(o.id, m.organizationId))
+        .where(and(eq(m.userId, userId), isNotNull(o.onboardedAt)))
+    : [];
   return (
     <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset className="bg-background">
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-          </div>
+      <AppSidebar orgs={orgs} />
+      <SidebarInset>
+        <header className="flex h-14 items-center px-4">
+          <SidebarTrigger />
         </header>
-        {children}
+        <div className="mx-auto w-full max-w-5xl px-5 pb-10">{children}</div>
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

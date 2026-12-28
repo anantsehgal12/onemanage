@@ -1,0 +1,5 @@
+// Shared Tailwind classes. "!" beats the global `a { color: inherit }` rule.
+export const primary = "inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#c6f135] px-4 text-sm font-bold text-[#151a0b]! transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+export const outline = "inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
+export const input = "mt-1.5 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground outline-none focus:border-ring focus:ring-3 focus:ring-[#c6f135]/50";
+export const card = "rounded-xl border border-border bg-card p-6 text-card-foreground";
