@@ -7,7 +7,7 @@ import { syncUser } from "./sync";
 export class HttpError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 const rank = { member: 1, admin: 2, owner: 3 } as const;
 export type Role = keyof typeof rank;
-type Ctx = { params: Promise<{ id: string }> };
+type Ctx = { params: Promise<{ id?: string }> };
 
 export function handler(fn: (userId: string, req: Request, id: string) => Promise<unknown>) {
   return async (req: Request, ctx: Ctx) => {
@@ -15,7 +15,7 @@ export function handler(fn: (userId: string, req: Request, id: string) => Promis
       const { userId } = await auth();
       if (!userId) throw new HttpError(401, "Sign in first");
       const p = await ctx.params;
-      return Response.json((await fn(userId, req, p?.id)) ?? { ok: true });
+      return Response.json((await fn(userId, req, p?.id ?? "")) ?? { ok: true });
     } catch (e) {
       if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
       console.error(e);
